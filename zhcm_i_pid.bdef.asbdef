@@ -1,0 +1,111 @@
+managed implementation in class zbp_hcm_i_pid unique;
+strict ( 2 );
+with draft;
+define behavior for zhcm_i_pid alias PID
+persistent table Zhcm_pid_req
+with additional save
+draft table zhcm_dr_pid
+lock master
+total etag LastChangedAt
+authorization master ( instance )
+etag master LocalLastChangedAt
+{
+  create;
+  update(features : instance);
+  delete(features : instance);
+  association _Attachment { create;with draft; }
+  association _Approval { create;with draft; }
+  determination setRequestNumber on save { create; }
+  determination retrievePersonalId on modify { create; field IdType; }
+  side effects
+  {
+    field IdType affects field IcNum,ExpiryDate;
+  }
+  validation validatePid on save { create; field IdType,Begda,IcNum; }
+  field ( mandatory) Pernr,Begda,IdType,IcNum;
+  field ( numbering : managed, readonly ) RequestUuid;
+  field ( readonly ) LocalLastChangedAt,LocalCreatedAt;
+   field ( features : instance ) Pernr,PlansTxt,OrgehTxt,RequestId;
+  draft determine action Prepare{}
+ draft action resume;
+ draft action Edit;
+ draft action Activate optimized;
+ draft action Discard;
+
+  mapping for zhcm_pid_req{
+ RequestUuid = request_uuid;
+    RequestId = request_id;
+    Pernr = pernr ;
+    Begda = begda;
+    IdType = id_type;
+    IcNum = icnum;
+    ExpiryDate = expiry_date;
+    Remarks=remarks ;
+    ReqStatus= req_status;
+    LocalCreatedBy=local_created_by;
+
+    LocalCreatedAt=local_created_at ;
+    LocalLastChangedBy = local_last_changed_by;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt=last_changed_at ;
+  }
+
+}
+
+define behavior for zhcm_i_pid_attach alias _Attachment
+persistent table Zhcm_pid_attach
+draft table zhcm_dr_pid_at
+lock dependent by _Pid
+authorization dependent by _Pid
+etag master LocalLastChangedAt
+{
+  update;
+  delete;
+  field ( mandatory ) Attachment;
+  field ( readonly ) RequestUuid;
+  field ( readonly ) LocalLastChangedAt,LocalCreatedAt;
+  association _Pid {with draft;}
+  field (numbering : managed,readonly) AttachmentUuid;
+  mapping for zhcm_pid_attach{
+
+AttachmentUuid = attachment_uuid ;
+   RequestUuid =  request_uuid ;
+    Attachment = attachment ;
+    Mimetype = mimetype;
+    Filename = filename;
+    Comments = comments;
+        LocalCreatedBy=local_created_by;
+
+    LocalCreatedAt=local_created_at ;
+    LocalLastChangedBy = local_last_changed_by;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt=last_changed_at ;
+
+  }
+}
+
+
+define behavior for zhcm_i_pid_approvals alias _Approval
+persistent table zhcm_pid_approv
+draft table zhcm_dr_pid_aps
+lock dependent by _Pid
+authorization dependent by _Pid
+etag master ReceiveTs
+{
+  update(features : instance);
+  delete(features : instance);
+  field ( readonly ) RequestUuid,ApprovalSeq;
+  association _Pid {with draft;}
+  mapping for zhcm_pid_approv{
+
+   RequestUuid =  request_uuid ;
+    ApprovalSeq = approval_seq ;
+    ApprovalPernr = approval_pernr;
+    ApprovalName = approval_name;
+    ReceiveTs = receive_ts;
+    CompleteTs = complete_ts;
+    Status = status;
+   ApprovalComment = approval_comment;
+
+  }
+}

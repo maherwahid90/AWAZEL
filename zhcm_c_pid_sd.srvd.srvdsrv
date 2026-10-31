@@ -1,0 +1,8 @@
+@EndUserText.label: 'Service Definition for Personal Id Request'
+define service Zhcm_c_pid_sd {
+  expose zhcm_c_pid;
+  expose zhcm_c_pid_attach;
+  expose zhcm_c_pid_approvals;
+  expose zhcm_id_type_view;
+  expose zhcm_employee_help;
+}
