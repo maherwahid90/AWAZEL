@@ -152,10 +152,11 @@ Approver decision → (outside this repo's scope: presumably updates ZHCM_*_APPR
 This checklist has since been followed for real by
 [Tickets Request](10-tickets-request.md) (`APP_ID = '07'`, workflow `WS95000009` — renumbered
 from the original `'03'`/`WS95000004` once other apps claimed `03`/`05`/`06` in the meantime),
-[Employee Communication Data](11-employee-communication-data.md) (`APP_ID = '04'`), and
-[Personal Id Request](12-personal-id-request.md) (`APP_ID = '09'`, workflow `WS95000011` —
-both provisional, confirm against your real numbering before go-live) — see those documents for
-concrete, worked examples of every step below.
+[Employee Communication Data](11-employee-communication-data.md) (`APP_ID = '04'`),
+[Personal Id Request](12-personal-id-request.md) (`APP_ID = '09'`, workflow `WS95000011`), and
+[Bank Details Request](13-bank-details-request.md) (`APP_ID = '10'`, workflow `WS95000012` —
+all three numbers provisional, confirm against your real numbering before go-live) — see those
+documents for concrete, worked examples of every step below.
 
 ## 5.5 Checklist for a new request type
 

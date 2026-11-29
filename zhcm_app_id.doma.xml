@@ -42,6 +42,12 @@
      <DOMVALUE_L>09</DOMVALUE_L>
      <DDTEXT>Personal Id Request</DDTEXT>
     </DD07V>
+    <DD07V>
+     <VALPOS>0006</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>10</DOMVALUE_L>
+     <DDTEXT>Bank Details Request</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>

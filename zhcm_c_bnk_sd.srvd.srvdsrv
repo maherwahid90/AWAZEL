@@ -1,0 +1,10 @@
+@EndUserText.label: 'Service Definition for Bank Details Request'
+define service Zhcm_c_bnk_sd {
+  expose zhcm_c_bnk;
+  expose zhcm_c_bnk_attach;
+  expose zhcm_c_bnk_approvals;
+  expose zhcm_bank_type_view;
+  expose zhcm_bank_key_view;
+  expose zhcm_paymeth_view;
+  expose zhcm_employee_help;
+}

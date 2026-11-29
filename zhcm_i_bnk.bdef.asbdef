@@ -1,0 +1,114 @@
+managed implementation in class zbp_hcm_i_bnk unique;
+strict ( 2 );
+with draft;
+define behavior for zhcm_i_bnk alias BNK
+persistent table Zhcm_bnk_req
+with additional save
+draft table zhcm_dr_bnk
+lock master
+total etag LastChangedAt
+authorization master ( instance )
+etag master LocalLastChangedAt
+{
+  create;
+  update(features : instance);
+  delete(features : instance);
+  association _Attachment { create;with draft; }
+  association _Approval { create;with draft; }
+  determination setRequestNumber on save { create; }
+  determination retrieveBankDetails on modify { create; field BankType; }
+  side effects
+  {
+    field BankType affects field BankKey,BankAccountNumber,Iban,Begda;
+  }
+  validation validateBnk on save { create; field BankType,Begda,BankKey,BankAccountNumber,Iban; }
+  field ( mandatory) Pernr,Begda,BankType,BankKey,BankAccountNumber,Iban;
+  field ( numbering : managed, readonly ) RequestUuid;
+  field ( readonly ) LocalLastChangedAt,LocalCreatedAt,Endda,PaymentMethod;
+   field ( features : instance ) Pernr,PlansTxt,OrgehTxt,RequestId,BankType;
+  draft determine action Prepare{}
+ draft action resume;
+ draft action Edit;
+ draft action Activate optimized;
+ draft action Discard;
+
+  mapping for zhcm_bnk_req{
+ RequestUuid = request_uuid;
+    RequestId = request_id;
+    Pernr = pernr ;
+    Begda = begda;
+    Endda = endda;
+    BankType = bank_type;
+    BankKey = bank_key;
+    BankAccountNumber = bank_account_number;
+    Iban = iban;
+    PaymentMethod = payment_method;
+    Remarks=remarks ;
+    ReqStatus= req_status;
+    LocalCreatedBy=local_created_by;
+
+    LocalCreatedAt=local_created_at ;
+    LocalLastChangedBy = local_last_changed_by;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt=last_changed_at ;
+  }
+
+}
+
+define behavior for zhcm_i_bnk_attach alias _Attachment
+persistent table Zhcm_bnk_attach
+draft table zhcm_dr_bnk_at
+lock dependent by _Bnk
+authorization dependent by _Bnk
+etag master LocalLastChangedAt
+{
+  update;
+  delete;
+  field ( mandatory ) Attachment;
+  field ( readonly ) RequestUuid;
+  field ( readonly ) LocalLastChangedAt,LocalCreatedAt;
+  association _Bnk {with draft;}
+  field (numbering : managed,readonly) AttachmentUuid;
+  mapping for zhcm_bnk_attach{
+
+AttachmentUuid = attachment_uuid ;
+   RequestUuid =  request_uuid ;
+    Attachment = attachment ;
+    Mimetype = mimetype;
+    Filename = filename;
+    Comments = comments;
+        LocalCreatedBy=local_created_by;
+
+    LocalCreatedAt=local_created_at ;
+    LocalLastChangedBy = local_last_changed_by;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt=last_changed_at ;
+
+  }
+}
+
+
+define behavior for zhcm_i_bnk_approvals alias _Approval
+persistent table zhcm_bnk_approv
+draft table zhcm_dr_bnk_aps
+lock dependent by _Bnk
+authorization dependent by _Bnk
+etag master ReceiveTs
+{
+  update(features : instance);
+  delete(features : instance);
+  field ( readonly ) RequestUuid,ApprovalSeq;
+  association _Bnk {with draft;}
+  mapping for zhcm_bnk_approv{
+
+   RequestUuid =  request_uuid ;
+    ApprovalSeq = approval_seq ;
+    ApprovalPernr = approval_pernr;
+    ApprovalName = approval_name;
+    ReceiveTs = receive_ts;
+    CompleteTs = complete_ts;
+    Status = status;
+   ApprovalComment = approval_comment;
+
+  }
+}
