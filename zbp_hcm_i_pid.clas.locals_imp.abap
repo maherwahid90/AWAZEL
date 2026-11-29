@@ -96,7 +96,7 @@ CLASS lhc_PID IMPLEMENTATION.
   METHOD validatePid.
     READ ENTITIES OF zhcm_i_pid IN LOCAL MODE
       ENTITY pid
-        FIELDS ( Pernr Begda IdType IcNum )
+        FIELDS ( Pernr Begda IdType IcNum ExpiryDate )
         WITH CORRESPONDING #( keys )
       RESULT DATA(pids).
 
@@ -117,6 +117,47 @@ CLASS lhc_PID IMPLEMENTATION.
                                               v1       = exist_req
                                               severity = if_abap_behv_message=>severity-error )
                         %element-IdType = if_abap_behv=>mk-on ) TO reported-pid.
+        CONTINUE.
+      ENDIF.
+
+      **********************************************************************
+      *simulate personal id request creation
+      **********************************************************************
+      " Simulate the actual PA0185 (Personal IDs) record this request would create, via
+      " ZHCM_SIMULATE_PID_REQUEST (HR_INFOTYPE_OPERATION with NOCOMMIT, rolled back inside),
+      " so date/subtype errors surface here instead of only when the approved request is
+      " eventually replicated into HR master data.
+      "
+      " NOTE: MOVE-CORRESPONDING alone does not populate ID_TYPE or EXPIRY_DATE - the entity
+      " field names "IdType"/"ExpiryDate" and the table field names "ID_TYPE"/"EXPIRY_DATE"
+      " are different component name strings (MOVE-CORRESPONDING matches by exact name,
+      " case-insensitively, but doesn't strip underscores), so both are mapped explicitly
+      " below. Pernr/Begda/IcNum do match automatically (same letters once case is ignored).
+      DATA: return       TYPE bapiret1,
+            ret_key      TYPE bapipakey,
+            request_data TYPE zhcm_pid_req.
+      CLEAR request_data.
+      MOVE-CORRESPONDING pid_wa TO request_data.
+      request_data-id_type     = pid_wa-IdType.
+      request_data-expiry_date = pid_wa-ExpiryDate.
+
+      CALL FUNCTION 'ZHCM_SIMULATE_PID_REQUEST' DESTINATION 'NONE'
+        EXPORTING
+          request_data = request_data
+          pernr        = pid_wa-Pernr
+        IMPORTING
+          return       = return
+          key          = ret_key.
+
+      IF return-type = 'E'.
+        APPEND VALUE #( %tky = pid_wa-%tky ) TO failed-pid.
+        APPEND VALUE #( %tky        = pid_wa-%tky
+                        %state_area = 'VALIDATE_PID'
+                        %msg        = new_message(
+                                              id       = return-id
+                                              number   = return-number
+                                              severity = if_abap_behv_message=>severity-error )
+                        %element-Begda = if_abap_behv=>mk-on ) TO reported-pid.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
@@ -194,7 +235,7 @@ CLASS lsc_zhcm_i_pid IMPLEMENTATION.
 
         " Seed the approval chain exactly like every other ESS app in this suite - see
         " ZHCM_ESS_APPROV configuration for APP_ID = '09'.
-        " NOTE: APP_ID = '09' and workflow task WS95000010 are PROVISIONAL - confirm both
+        " NOTE: APP_ID = '09' and workflow task WS95000011 are PROVISIONAL - confirm both
         " against your actual ZHCM_APP_ID/workflow numbering before activating this app
         " (see docs/apps and the accompanying TSD for the same caveat already flagged for
         " Employee Communication Data's pending 04 -> 08 renumbering).
@@ -218,7 +259,7 @@ CLASS lsc_zhcm_i_pid IMPLEMENTATION.
 
         CALL FUNCTION 'SAP_WAPI_START_WORKFLOW' DESTINATION 'NONE'
           EXPORTING
-            task            = 'WS95000010'
+            task            = 'WS95000011'
           IMPORTING
             return_code     = return_code
             workitem_id     = workitem_id
