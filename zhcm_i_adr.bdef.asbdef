@@ -1,0 +1,106 @@
+managed implementation in class zbp_hcm_i_adr unique;
+strict ( 2 );
+with draft;
+define behavior for zhcm_i_adr alias ADR
+persistent table Zhcm_adr_req
+with additional save
+draft table zhcm_dr_adr
+lock master
+total etag LastChangedAt
+authorization master ( instance )
+etag master LocalLastChangedAt
+{
+  create;
+  update(features : instance);
+  delete(features : instance);
+  association _Attachment { create;with draft; }
+  association _Approval { create;with draft; }
+  determination setRequestNumber on save { create; }
+  determination retrieveAddressDetails on modify { create; field AddressType; }
+  side effects
+  {
+    field AddressType affects field Begda,Endda,City,StreetAndHouseNo,PostalCode,District;
+  }
+  validation validateAdr on save { create; field AddressType,Begda,City,StreetAndHouseNo,PostalCode,District; }
+  field ( mandatory) Pernr,Begda,Endda,AddressType,City,StreetAndHouseNo,PostalCode,District;
+  field ( numbering : managed, readonly ) RequestUuid;
+  field ( readonly ) LocalLastChangedAt,LocalCreatedAt;
+   field ( features : instance ) Pernr,PlansTxt,OrgehTxt,RequestId;
+  draft determine action Prepare{}
+ draft action resume;
+ draft action Edit;
+ draft action Activate optimized;
+ draft action Discard;
+
+  mapping for zhcm_adr_req{
+ RequestUuid = request_uuid;
+    RequestId = request_id;
+    Pernr = pernr ;
+    Begda = begda;
+    Endda = endda;
+    AddressType = address_type;
+    City = city;
+    StreetAndHouseNo = street_house_no;
+    PostalCode = postal_code;
+    District = district;
+    Remarks=remarks ;
+    ReqStatus= req_status;
+    LocalCreatedBy=local_created_by;
+    LocalCreatedAt=local_created_at ;
+    LocalLastChangedBy = local_last_changed_by;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt=last_changed_at ;
+  }
+}
+
+define behavior for zhcm_i_adr_attach alias _Attachment
+persistent table Zhcm_adr_attach
+draft table zhcm_dr_adr_at
+lock dependent by _Adr
+authorization dependent by _Adr
+etag master LocalLastChangedAt
+{
+  update;
+  delete;
+  field ( mandatory ) Attachment;
+  field ( readonly ) RequestUuid;
+  field ( readonly ) LocalLastChangedAt,LocalCreatedAt;
+  association _Adr {with draft;}
+  field (numbering : managed,readonly) AttachmentUuid;
+  mapping for zhcm_adr_attach{
+    AttachmentUuid = attachment_uuid ;
+    RequestUuid =  request_uuid ;
+    Attachment = attachment ;
+    Mimetype = mimetype;
+    Filename = filename;
+    Comments = comments;
+    LocalCreatedBy=local_created_by;
+    LocalCreatedAt=local_created_at ;
+    LocalLastChangedBy = local_last_changed_by;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt=last_changed_at ;
+  }
+}
+
+define behavior for zhcm_i_adr_approvals alias _Approval
+persistent table zhcm_adr_approv
+draft table zhcm_dr_adr_aps
+lock dependent by _Adr
+authorization dependent by _Adr
+etag master ReceiveTs
+{
+  update(features : instance);
+  delete(features : instance);
+  field ( readonly ) RequestUuid,ApprovalSeq;
+  association _Adr {with draft;}
+  mapping for zhcm_adr_approv{
+    RequestUuid =  request_uuid ;
+    ApprovalSeq = approval_seq ;
+    ApprovalPernr = approval_pernr;
+    ApprovalName = approval_name;
+    ReceiveTs = receive_ts;
+    CompleteTs = complete_ts;
+    Status = status;
+    ApprovalComment = approval_comment;
+  }
+}

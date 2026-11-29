@@ -48,6 +48,12 @@
      <DOMVALUE_L>10</DOMVALUE_L>
      <DDTEXT>Bank Details Request</DDTEXT>
     </DD07V>
+    <DD07V>
+     <VALPOS>0007</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>11</DOMVALUE_L>
+     <DDTEXT>Address Details Request</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>

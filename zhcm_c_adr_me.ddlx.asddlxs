@@ -1,0 +1,140 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Address Details Request',
+                     typeNamePlural: 'Address Details Requests',
+                     title: { type: #STANDARD, value: 'AddressTypeText' } ,
+                     description: {
+                     value: 'RequestId'
+        },typeImageUrl: 'sap-icon://home'
+        },
+
+       presentationVariant: [{ sortOrder: [{ by: 'RequestId', direction: #DESC }] }] }
+
+annotate entity zhcm_c_adr
+    with
+{
+
+@UI.facet: [
+   {
+          label: 'Employee Data',
+          purpose: #HEADER,
+          type: #DATAPOINT_REFERENCE,
+          position: 10,
+          targetQualifier: 'Employee'
+      },
+      {
+          label: 'Request Status',
+          purpose: #HEADER,
+          type: #DATAPOINT_REFERENCE,
+          position: 20,
+          targetQualifier: 'ReqStatus'
+      },
+  { id:            'AdrRequest',
+                purpose:       #STANDARD,
+                type:          #COLLECTION,
+                label:         'Address Details Request',
+                position:      10 },
+       { id:            'EmployeeData',
+                purpose:       #STANDARD,
+                type:          #IDENTIFICATION_REFERENCE,
+                label:         'Employee Data',
+                parentId: 'AdrRequest',
+                position:      10 },
+                       {
+                purpose:       #STANDARD,
+                type:          #FIELDGROUP_REFERENCE,
+                label:         'Address Data',
+                parentId: 'AdrRequest',
+                position:      20,
+                targetQualifier: 'AdrData' },
+
+              { id:            'Attachment',
+                purpose:       #STANDARD,
+                type:          #LINEITEM_REFERENCE,
+                label:         'Attachments',
+                position:      20,
+                targetElement: '_Attachment'},
+
+                { id:            'Approval',
+                purpose:       #STANDARD,
+                type:          #LINEITEM_REFERENCE,
+                label:         'Approvals',
+                position:      30,
+                targetElement: '_Approval'}
+  ]
+
+
+  @UI.hidden: true
+    RequestUuid;
+@UI: { lineItem:       [ { position: 10, importance: #HIGH } ] ,
+         identification: [ { position: 10 } ],
+         selectionField: [ { position: 10 } ] }
+  @EndUserText.label: 'Request No'
+    RequestId;
+    @UI: { lineItem:       [ { position: 20,  importance: #HIGH } ] ,
+         identification: [ { position: 20 } ] }
+        @EndUserText.label: 'Employee'
+        @UI.dataPoint: { qualifier: 'Employee',title: 'Employee Name'}
+    Pernr;
+     @UI.identification: [{ position: 30 }]
+     @EndUserText.label: 'Position'
+    PlansTxt;
+    @UI.identification: [{ position: 40 }]
+    @EndUserText.label: 'Department'
+    OrgehTxt;
+
+    @UI: { lineItem:       [ { position: 30, importance: #HIGH } ] ,
+         selectionField: [ { position: 20 } ] }
+          @UI.fieldGroup: [{ qualifier: 'AdrData', position: 10 }]
+          @EndUserText.label: 'Address Type'
+    AddressType;
+    @UI.hidden: true
+    AddressTypeText;
+    @UI: { lineItem:       [ { position: 40, importance: #HIGH } ] }
+         @UI.fieldGroup: [{ qualifier: 'AdrData', position: 20 }]
+         @EndUserText.label: 'City'
+    City;
+    @UI: { lineItem:       [ { position: 50, importance: #HIGH } ] }
+         @UI.fieldGroup: [{ qualifier: 'AdrData', position: 30 }]
+         @EndUserText.label: 'Street and House No.'
+    StreetAndHouseNo;
+    @UI: { lineItem:       [ { position: 60, importance: #HIGH } ] }
+         @UI.fieldGroup: [{ qualifier: 'AdrData', position: 40 }]
+         @EndUserText.label: 'Postal Code'
+    PostalCode;
+    @UI: { lineItem:       [ { position: 70, importance: #HIGH } ] }
+         @UI.fieldGroup: [{ qualifier: 'AdrData', position: 50 }]
+         @EndUserText.label: 'District'
+    District;
+    @UI: { lineItem:       [ { position: 80, importance: #HIGH } ] ,
+         selectionField: [ { position: 30 } ] }
+         @UI.fieldGroup: [{ qualifier: 'AdrData', position: 60 }]
+         @EndUserText.label: 'Start Date'
+    Begda;
+    @UI: { lineItem:       [ { position: 90, importance: #HIGH } ] }
+         @UI.fieldGroup: [{ qualifier: 'AdrData', position: 70 }]
+         @EndUserText.label: 'End Date'
+    Endda;
+      @UI: { lineItem:       [ { position: 100, importance: #HIGH } ]  }
+         @UI.fieldGroup: [{ qualifier: 'AdrData', position: 80 }]
+         @EndUserText.label: 'Remarks'
+         @UI.multiLineText: true
+    Remarks;
+               @UI: {
+         selectionField: [ { position: 40 } ] }
+         @EndUserText.label: 'Status'
+    ReqStatus;
+    @UI: { lineItem:       [ { position: 110, importance: #HIGH ,criticality: 'statusCriticality'} ]}
+    @UI.dataPoint: { qualifier: 'ReqStatus',title: 'Request Status',criticality: 'statusCriticality'}
+    @EndUserText.label: 'Status'
+    ReqStatusText;
+    @UI.hidden: true
+    LocalCreatedBy;
+    @UI.identification: [{  position: 50}]
+    LocalCreatedAt;
+    @UI.hidden: true
+    LocalLastChangedBy;
+    @UI.identification: [{  position: 60}]
+    LocalLastChangedAt;
+    @UI.hidden: true
+    LastChangedAt;
+}

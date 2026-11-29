@@ -30,6 +30,7 @@ application/module, plus this index describing the shared architecture and conve
 | 11 | [apps/11-employee-communication-data.md](apps/11-employee-communication-data.md) | **Employee Communication Data** (`ZHCM_ECD_REQ`) | RAP transactional Fiori app (employee) + approval workflow |
 | 12 | [apps/12-personal-id-request.md](apps/12-personal-id-request.md) | **Personal Id Request** (`ZHCM_PID_REQ`) | RAP transactional Fiori app (employee) + approval workflow |
 | 13 | [apps/13-bank-details-request.md](apps/13-bank-details-request.md) | **Bank Details Request** (`ZHCM_BNK_REQ`) | RAP transactional Fiori app (employee) + approval workflow |
+| 14 | [apps/14-address-details-request.md](apps/14-address-details-request.md) | **Address Details Request** (`ZHCM_ADR_REQ`) | RAP transactional Fiori app (employee) + approval workflow |
 
 ## High-level architecture
 
@@ -138,6 +139,7 @@ Domain **`ZHCM_APP_ID`** identifies *which* request type a generic FM/table row 
 | `07` | Tickets Request (renumbered from the original `03` once other apps claimed `03`/`05`/`06`) |
 | `09` | Personal Id Request (provisional — confirm against your real `08` usage before go-live) |
 | `10` | Bank Details Request (provisional — confirm against your real system before go-live) |
+| `11` | Address Details Request (provisional — confirm against your real system before go-live) |
 
 **When adding a new request-type app, register a new value here first** — the whole approval
 engine (`ZHCM_UPDATE_APPROVALS`, `ZHCM_GET_APPROVALS_IN_USER_DEC`) branches on `APP_ID`.

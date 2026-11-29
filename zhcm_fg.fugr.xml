@@ -401,6 +401,54 @@
      </DOCUMENTATION>
     </item>
     <item>
+     <FUNCNAME>ZHCM_SIMULATE_ADR_REQUEST</FUNCNAME>
+     <REMOTE_CALL>R</REMOTE_CALL>
+     <SHORT_TEXT>Simulate Address Details Request</SHORT_TEXT>
+     <IMPORT>
+      <RSIMP>
+       <PARAMETER>REQUEST_DATA</PARAMETER>
+       <TYP>ZHCM_ADR_REQ</TYP>
+      </RSIMP>
+      <RSIMP>
+       <PARAMETER>PERNR</PARAMETER>
+       <OPTIONAL>X</OPTIONAL>
+       <TYP>PERNR_D</TYP>
+      </RSIMP>
+     </IMPORT>
+     <EXPORT>
+      <RSEXP>
+       <PARAMETER>RETURN</PARAMETER>
+       <TYP>BAPIRET1</TYP>
+      </RSEXP>
+      <RSEXP>
+       <PARAMETER>KEY</PARAMETER>
+       <TYP>BAPIPAKEY</TYP>
+      </RSEXP>
+     </EXPORT>
+     <DOCUMENTATION>
+      <RSFDO>
+       <PARAMETER>REQUEST_DATA</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>HCM Address Details Request</STEXT>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>PERNR</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Personnel Number</STEXT>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>RETURN</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Return Parameter</STEXT>
+      </RSFDO>
+      <RSFDO>
+       <PARAMETER>KEY</PARAMETER>
+       <KIND>P</KIND>
+       <STEXT>Key for HR Master Data</STEXT>
+      </RSFDO>
+     </DOCUMENTATION>
+    </item>
+    <item>
      <FUNCNAME>ZHCM_UPDATE_APPROVALS</FUNCNAME>
      <REMOTE_CALL>R</REMOTE_CALL>
      <SHORT_TEXT>update workitem</SHORT_TEXT>

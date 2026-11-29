@@ -60,6 +60,8 @@ when '09'.
 MODIFY zhcm_pid_approv FROM TABLE approvals_it.
 when '10'.
 MODIFY zhcm_bnk_approv FROM TABLE approvals_it.
+when '11'.
+MODIFY zhcm_adr_approv FROM TABLE approvals_it.
 endcase.
 COMMIT WORK AND WAIT.
 ELSEIF status = 'D'.
@@ -77,6 +79,8 @@ case app_id.
     delete from zhcm_pid_approv WHERE request_uuid = @requestuuid.
   when '10'.
     delete from zhcm_bnk_approv WHERE request_uuid = @requestuuid.
+  when '11'.
+    delete from zhcm_adr_approv WHERE request_uuid = @requestuuid.
 endcase.
   COMMIT WORK AND WAIT.
   endif.

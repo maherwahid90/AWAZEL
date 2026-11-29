@@ -42,6 +42,8 @@ SELECT SINGLE PERNR FROM zhcm_ecd_req INTO @PERNR WHERE request_uuid = @current_
 SELECT SINGLE PERNR FROM zhcm_pid_req INTO @PERNR WHERE request_uuid = @current_approval-request_uuid.
     WHEN '10'.
 SELECT SINGLE PERNR FROM zhcm_bnk_req INTO @PERNR WHERE request_uuid = @current_approval-request_uuid.
+    WHEN '11'.
+SELECT SINGLE PERNR FROM zhcm_adr_req INTO @PERNR WHERE request_uuid = @current_approval-request_uuid.
   ENDCASE.
 
    SELECT SINGLE * FROM zhcm_ess_approv INTO @DATA(ESS_APPROVAL) WHERE APP_ID = @APP_ID AND approver_seq = @current_approval-approval_seq.
