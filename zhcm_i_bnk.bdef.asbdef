@@ -17,9 +17,14 @@ etag master LocalLastChangedAt
   association _Approval { create;with draft; }
   determination setRequestNumber on save { create; }
   determination retrieveBankDetails on modify { create; field BankType; }
+  determination deriveIbanFromAccount on modify { field BankKey,BankAccountNumber; }
+  determination deriveAccountFromIban on modify { field Iban; }
   side effects
   {
     field BankType affects field BankKey,BankAccountNumber,Iban,Begda;
+    field BankKey affects field Iban;
+    field BankAccountNumber affects field Iban;
+    field Iban affects field BankKey,BankAccountNumber;
   }
   validation validateBnk on save { create; field BankType,Begda,BankKey,BankAccountNumber,Iban; }
   field ( mandatory) Pernr,Begda,BankType,BankKey,BankAccountNumber,Iban;

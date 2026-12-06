@@ -13,6 +13,12 @@ CLASS lhc_BNK DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS retrieveBankDetails FOR DETERMINE ON MODIFY
       IMPORTING keys FOR bnk~retrieveBankDetails.
 
+    METHODS deriveIbanFromAccount FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR bnk~deriveIbanFromAccount.
+
+    METHODS deriveAccountFromIban FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR bnk~deriveAccountFromIban.
+
     METHODS validateBnk FOR VALIDATE ON SAVE
       IMPORTING keys FOR bnk~validateBnk.
 
@@ -105,6 +111,88 @@ CLASS lhc_BNK IMPLEMENTATION.
       ENTITY bnk
         UPDATE FIELDS ( Begda BankKey BankAccountNumber Iban )
         WITH CORRESPONDING #( bnks ).
+  ENDMETHOD.
+
+  " Bank Key/Account Number <-> IBAN are kept in sync the same way infotype 0009 does it,
+  " via the standard IBAN conversion FMs (function group IBAN). The two determinations
+  " trigger each other, so each one only writes rows whose derived value actually differs
+  " from what is stored: after one round trip the values agree and the chain stops.
+  " Bank country is 'SA', the same assumption as zhcm_bank_key_view (BNKA filter).
+  METHOD deriveIbanFromAccount.
+    READ ENTITIES OF zhcm_i_bnk IN LOCAL MODE
+      ENTITY bnk
+        FIELDS ( BankKey BankAccountNumber Iban )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(bnks).
+
+    DATA changed_bnks LIKE bnks.
+
+    LOOP AT bnks INTO DATA(bnk_wa)
+      WHERE BankKey IS NOT INITIAL AND BankAccountNumber IS NOT INITIAL.
+      DATA derived_iban TYPE iban.
+      CLEAR derived_iban.
+
+      CALL FUNCTION 'CONVERT_BANK_ACCOUNT_2_IBAN'
+        EXPORTING
+          i_bank_account_number = bnk_wa-BankAccountNumber
+          i_bank_country        = 'SA'
+          i_bank_key            = bnk_wa-BankKey
+        IMPORTING
+          e_iban                = derived_iban
+        EXCEPTIONS
+          OTHERS                = 1.
+
+      IF sy-subrc = 0 AND derived_iban IS NOT INITIAL AND derived_iban <> bnk_wa-Iban.
+        bnk_wa-Iban = derived_iban.
+        APPEND bnk_wa TO changed_bnks.
+      ENDIF.
+    ENDLOOP.
+
+    CHECK changed_bnks IS NOT INITIAL.
+    MODIFY ENTITIES OF zhcm_i_bnk IN LOCAL MODE
+      ENTITY bnk
+        UPDATE FIELDS ( Iban )
+        WITH CORRESPONDING #( changed_bnks ).
+  ENDMETHOD.
+
+  METHOD deriveAccountFromIban.
+    READ ENTITIES OF zhcm_i_bnk IN LOCAL MODE
+      ENTITY bnk
+        FIELDS ( BankKey BankAccountNumber Iban )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(bnks).
+
+    DATA changed_bnks LIKE bnks.
+
+    LOOP AT bnks INTO DATA(bnk_wa) WHERE Iban IS NOT INITIAL.
+      DATA: bank_country TYPE banks,
+            bank_key     TYPE bankk,
+            bank_account TYPE bankn.
+      CLEAR: bank_country, bank_key, bank_account.
+
+      CALL FUNCTION 'CONVERT_IBAN_2_BANK_ACCOUNT'
+        EXPORTING
+          i_iban                = bnk_wa-Iban
+        IMPORTING
+          e_bank_account_number = bank_account
+          e_bank_country        = bank_country
+          e_bank_key            = bank_key
+        EXCEPTIONS
+          OTHERS                = 1.
+
+      IF sy-subrc = 0 AND bank_account IS NOT INITIAL
+         AND ( bank_key <> bnk_wa-BankKey OR bank_account <> bnk_wa-BankAccountNumber ).
+        bnk_wa-BankKey           = bank_key.
+        bnk_wa-BankAccountNumber = bank_account.
+        APPEND bnk_wa TO changed_bnks.
+      ENDIF.
+    ENDLOOP.
+
+    CHECK changed_bnks IS NOT INITIAL.
+    MODIFY ENTITIES OF zhcm_i_bnk IN LOCAL MODE
+      ENTITY bnk
+        UPDATE FIELDS ( BankKey BankAccountNumber )
+        WITH CORRESPONDING #( changed_bnks ).
   ENDMETHOD.
 
   METHOD validateBnk.

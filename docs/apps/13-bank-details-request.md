@@ -131,6 +131,17 @@ Same shape as Personal Id Request: `strict(2)`, `with draft`, `with additional s
   endda >= sy-datum`) and pre-fills `BankKey`/`BankAccountNumber`/`Begda` from
   `BANKL`/`BANKN`/`BEGDA`, plus a separate lookup to `Q0009` for `IBAN00` → `Iban`; clears all
   four if no record exists yet, so the employee enters brand-new values.
+* **`deriveIbanFromAccount`** (determination on modify of `BankKey`/`BankAccountNumber`) and
+  **`deriveAccountFromIban`** (determination on modify of `Iban`) — keep the account and the
+  IBAN in sync the way infotype 0009 does: entering a bank key + account number fills the IBAN
+  (`CONVERT_BANK_ACCOUNT_2_IBAN`), and entering an IBAN fills the bank key + account number
+  (`CONVERT_IBAN_2_BANK_ACCOUNT`). The two determinations trigger each other, so each writes only
+  the rows whose derived value differs from the stored one — after one round trip the values
+  agree and the chain stops. If a conversion fails (e.g. bank key not set up for IBAN), the
+  other field is left as entered and `validateBnk`'s simulation reports the problem on save.
+  Bank country is passed as `'SA'`, the same assumption as `zhcm_bank_key_view`. Side effects
+  (`BankKey`/`BankAccountNumber` → `Iban`, `Iban` → `BankKey`/`BankAccountNumber`) make Fiori
+  refresh the derived field immediately.
 * **`validateBnk`** (validation on save):
   1. No other **own**, still-relevant (`req_status IN ('1','2')`) request already changing
      the *same* `BankType` — reuses `ZHCM_MSGS 004` verbatim, same as every other
@@ -224,6 +235,11 @@ Id Request's own inbox sets:
    list a bank-country field; widen or parameterize if employees' banks aren't all domestic.
 6. Confirm the real data element names behind `BNKSA`/`BANKL`/`BANKN`/`ZLSCH`/`IBAN00` — adjust
    if your system differs.
+6a. Check `CONVERT_BANK_ACCOUNT_2_IBAN` / `CONVERT_IBAN_2_BANK_ACCOUNT` in SE37 — parameter names
+   used by `deriveIbanFromAccount`/`deriveAccountFromIban` are `I_BANK_ACCOUNT_NUMBER`,
+   `I_BANK_COUNTRY`, `I_BANK_KEY` → `E_IBAN` and `I_IBAN` → `E_BANK_ACCOUNT_NUMBER`,
+   `E_BANK_COUNTRY`, `E_BANK_KEY`; adjust if your release differs. Saudi IBAN derivation also
+   needs the bank country's IBAN rules maintained (as for IT0009 itself).
 7. If the inbox projection (`ZHCM_C_BNK_INBOX`/`ZHCM_C_BNK_SD_INBOX`) is meant to be consumed by
    a UI, add a service binding for it — none exists yet in this repo.
 8. Generate the remaining Fiori app scaffold (`Component.js`, `index.html`, `i18n`, local mock
